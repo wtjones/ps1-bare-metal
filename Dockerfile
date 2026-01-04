@@ -30,13 +30,12 @@ RUN wget https://github.com/Lameguy64/PSn00bSDK/releases/download/v0.24/PSn00bSD
 ENV PATH="/opt/PSn00bSDK-0.24-Linux/bin:/opt/PSn00bSDK-0.24-Linux/include:${PATH}" \
    PSN00BSDK_LIBS="/opt/PSn00bSDK-0.24-Linux/lib/libpsn00b"
 
-COPY . /work
 WORKDIR /work
-
+COPY tools/requirements.txt tools/requirements.txt
 RUN python3 -m venv env && \
     env/bin/pip install --upgrade pip && \
     env/bin/pip install -r tools/requirements.txt
 
-ENV PATH="/work/env/bin:$PATH"
+ENV PATH ="/work/env/bin:$PATH"
 
 CMD ["/bin/bash"]
