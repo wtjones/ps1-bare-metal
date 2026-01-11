@@ -64,6 +64,9 @@ link_libraries(common)
 
 # Build the examples and convert any required assets.
 addPS1Executable(example00_helloWorld    src/00_helloWorld/main.c)
+
+addBinaryFileWithSize(example00_helloWorld textData textDataSize src/00_helloWorld/data.txt)
+
 addPS1Executable(example01_basicGraphics src/01_basicGraphics/main.c)
 addPS1Executable(example02_doubleBuffer  src/02_doubleBuffer/main.c)
 addPS1Executable(example03_dmaChain      src/03_dmaChain/main.c)

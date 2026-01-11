@@ -28,7 +28,9 @@
  * manipulate to get it to output our message.
  */
 
+#include <stdio.h>
 #include "ps1/registers.h"
+
 
 static void printCharacter(char ch) {
 	// Wait until the serial interface is ready to send a new byte, then write
@@ -46,6 +48,9 @@ static void printCharacter(char ch) {
 		SIO_DATA(1) = ch;
 }
 
+extern const char textData[];
+extern const uint32_t textDataSize;
+
 int main(int argc, const char **argv) {
 	// Reset the serial interface and initialize it to output data at 115200bps,
 	// 8 data bits, 1 stop bit and no parity.
@@ -62,11 +67,36 @@ int main(int argc, const char **argv) {
 		| SIO_CTRL_RTS;
 
 	// Output "Hello world!" in a loop, one character at a time.
-	for (;;) {
-		const char *str = "Hello world!\n";
 
-		for (; *str; str++)
-			printCharacter(*str);
+	char buffer[256];
+	int val = 99;
+
+	for (;;) {
+		char textBuffer[256];
+
+		for (int i =0 ; i < textDataSize; i++){
+			textBuffer[i] = textData[i];
+		}
+		textBuffer[textDataSize] = '\0';
+
+		val = TIMER_VALUE(1);
+
+		int timer_mode = TIMER_CTRL_SYNC_BITMASK & TIMER_CTRL(1);
+		int ret = snprintf(buffer, sizeof(buffer), "hello= %d, %d\n", val, timer_mode);
+
+		for (int i = 0; i < ret; i++)
+			printCharacter(buffer[i]);
+
+		ret =snprintf(buffer, sizeof(buffer), "textDataSize= %d\n%s\n", textDataSize, textBuffer);
+
+		for (int i = 0; i < ret; i++)
+			printCharacter(buffer[i]);
+
+		for (int i = 0; i < ret; i++)
+			printCharacter(buffer[i]);
+
+		for (int i = 0; i < 1000000; i++)
+			__asm__ volatile("");
 	}
 
 	// We're not actually going to return. Unless a loader was used to launch
